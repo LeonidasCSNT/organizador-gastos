@@ -1,0 +1,8 @@
+{
+  "Alimentação": ["mercado", "supermercado", "padaria", "restaurante", "lanchonete", "açougue", "hortifruti", "pizzaria"],
+  "Moradia": ["aluguel", "condomínio", "luz", "energia", "água", "gás", "internet"],
+  "Transporte": ["ônibus", "metrô", "uber", "99", "posto", "combustível", "estacionamento"],
+  "Saúde": ["farmácia", "drogaria", "consulta", "dentista", "academia"],
+  "Lazer": ["cinema", "show", "streaming", "jogo", "livraria"],
+  "Educação": ["curso", "faculdade", "papelaria"]
+}

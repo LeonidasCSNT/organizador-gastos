@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gastos de exemplo, com dados inventados</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --papel: #17402f; --folha: #0f3023; --tinta: #eef2f1; --apoio: #b9c9c2; --linha: #35604c; --barra: #cdd4d7;
+      --brilho: linear-gradient(#fafbfc, #cdd4d7 50%, #9ea8ad);
+    }
+    @media print {
+      :root { color-scheme: light; --papel: #fff; --folha: #fff; --tinta: #12291f; --apoio: #4a5a53; --linha: #c5cccb; --barra: #1f5c42; --brilho: #1f5c42; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--papel); color: var(--tinta); font: 1.0625rem/1.5 Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Segoe UI", sans-serif; }
+    main { width: min(100% - 2.5rem, 62rem); margin: 0 auto; padding-block: 3rem 4rem; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: 1.35rem; font-weight: 600; }
+    h2 { margin-bottom: 1rem; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--barra); outline-offset: 2px; }
+
+    .total { margin-top: 0.4rem; font-size: clamp(2rem, 11vw, 6.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .periodo { margin-top: 0.75rem; font-size: 1.25rem; }
+    .faltou { margin-top: 1.25rem; padding: 0.75rem 1rem; border: 2px dashed var(--barra); }
+    .fatos { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin-top: 2rem; }
+    .fatos dt { color: var(--apoio); }
+    .fatos dd { font-size: 1.35rem; font-weight: 600; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; margin-top: 3.5rem; }
+    section.larga { margin-top: 3.5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-weight: 400; text-align: left; }
+    thead th { padding-bottom: 0.4rem; overflow-wrap: normal; color: var(--apoio); }
+    td, th { padding: 0.55rem 0; vertical-align: top; overflow-wrap: anywhere; }
+    td + td, th + td, th + th, td + th { padding-left: 1rem; }
+    .valor { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* Barras: o comprimento mostra o valor, e o número fica sempre ao lado. */
+    .barras th { width: 1%; white-space: nowrap; }
+    .barras .trilho { width: 99%; }
+    .barra { display: block; height: 1.1rem; margin-top: 0.2rem; border-radius: 0 4px 4px 0; background: var(--brilho); }
+    .barras .parte { color: var(--apoio); }
+
+    .folha { padding: 1.25rem 1.5rem; background: var(--folha); }
+    .folha tbody tr { border-top: 1px solid var(--linha); }
+    .folha table:not(:has(thead)) tr:first-child { border-top: 0; }
+    .folha td:first-child, .folha th[scope="row"] { white-space: nowrap; }
+    .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+    select { max-width: 100%; padding: 0.5rem 0.75rem; border: 2px solid var(--tinta); border-radius: 0.3rem; background: var(--folha); color: inherit; font: inherit; }
+    .rodape { margin-top: 3rem; color: var(--apoio); }
+
+    @media (max-width: 34rem) {
+      .folha { padding-inline: 1rem; }
+      .barras .parte { display: none; }
+      .barras:not(.meses) th { width: 45%; white-space: normal; }
+      .barras:not(.meses) .trilho { width: auto; }
+
+      /* No celular cada gasto ocupa duas linhas: descrição e valor, depois data e categoria. */
+      .lista, .lista tbody { display: block; }
+      .lista thead { display: none; }
+      .lista tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto; padding-block: 0.55rem; }
+      .lista td { padding-block: 0; }
+      .lista td:nth-child(odd) { padding-left: 0; color: var(--apoio); }
+      .lista td:nth-child(1), .lista td:nth-child(3) { order: 1; }
+      .lista td:nth-child(2) { padding-left: 0; }
+      .lista .categoria { text-align: right; }
+    }
+    @media print { .filtro { display: none; } .barra { print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Gastos de exemplo, com dados inventados</h1>
+    <p class="total">R$ 6.846,95</p>
+    <p class="periodo">de janeiro a março de 2026</p>
+    <p class="faltou">2 linhas da planilha ficaram fora da conta. <a href="#erros">Ver o que corrigir</a></p>
+    <dl class="fatos"><div><dt>Média por mês</dt><dd>R$ 2.282,32</dd></div><div><dt>Maior categoria</dt><dd>Moradia, 63% do total</dd></div></dl>
+
+    <div class="grade">
+      <section>
+        <h2>Por categoria</h2>
+        <table class="barras">
+          <thead><tr><th scope="col">Categoria</th><th scope="col"><span hidden>Barra</span></th><th scope="col" class="parte valor">Parte</th><th scope="col" class="valor">Total</th></tr></thead>
+          <tbody><tr><th scope="row">Moradia</th><td class="trilho"><span class="barra" style="width:max(3px,100.0%)"></span></td><td class="parte valor">63%</td><td class="valor">R$ 4.316,30</td></tr><tr><th scope="row">Alimentação</th><td class="trilho"><span class="barra" style="width:max(3px,32.2%)"></span></td><td class="parte valor">20%</td><td class="valor">R$ 1.390,75</td></tr><tr><th scope="row">Saúde</th><td class="trilho"><span class="barra" style="width:max(3px,8.0%)"></span></td><td class="parte valor">5%</td><td class="valor">R$ 344,50</td></tr><tr><th scope="row">Transporte</th><td class="trilho"><span class="barra" style="width:max(3px,6.0%)"></span></td><td class="parte valor">4%</td><td class="valor">R$ 259,60</td></tr><tr><th scope="row">Educação</th><td class="trilho"><span class="barra" style="width:max(3px,5.8%)"></span></td><td class="parte valor">4%</td><td class="valor">R$ 249,00</td></tr><tr><th scope="row">Lazer</th><td class="trilho"><span class="barra" style="width:max(3px,3.9%)"></span></td><td class="parte valor">2%</td><td class="valor">R$ 166,80</td></tr><tr><th scope="row">Outros</th><td class="trilho"><span class="barra" style="width:max(3px,2.8%)"></span></td><td class="parte valor">2%</td><td class="valor">R$ 120,00</td></tr></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Por mês</h2>
+        <table class="barras meses">
+          <thead><tr><th scope="col">Mês</th><th scope="col"><span hidden>Barra</span></th><th scope="col" class="valor">Total</th></tr></thead>
+          <tbody><tr><th scope="row">janeiro de 2026</th><td class="trilho"><span class="barra" style="width:max(3px,95.1%)"></span></td><td class="valor">R$ 2.213,45</td></tr><tr><th scope="row">fevereiro de 2026</th><td class="trilho"><span class="barra" style="width:max(3px,99.0%)"></span></td><td class="valor">R$ 2.304,79</td></tr><tr><th scope="row">março de 2026</th><td class="trilho"><span class="barra" style="width:max(3px,100.0%)"></span></td><td class="valor">R$ 2.328,71</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="larga">
+      <h2>Maiores gastos</h2>
+      <div class="folha"><table class="lista"><tbody><tr data-categoria="Moradia" data-centavos="120000"><td>05/01/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Moradia" data-centavos="120000"><td>05/02/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Moradia" data-centavos="120000"><td>05/03/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Alimentação" data-centavos="45508"><td>06/03/2026</td><td>Supermercado Bom Dia</td><td class="categoria">Alimentação</td><td class="valor">R$ 455,08</td></tr><tr data-categoria="Alimentação" data-centavos="41235"><td>06/01/2026</td><td>Supermercado Bom Dia</td><td class="categoria">Alimentação</td><td class="valor">R$ 412,35</td></tr></tbody></table></div>
+    </section>
+
+    <section class="larga" id="erros"><h2>Linhas que ficaram de fora</h2><div class="folha"><table><tbody><tr><th scope="row">Linha 26</th><td>data &quot;31/02/2026&quot; não reconhecida</td></tr><tr><th scope="row">Linha 27</th><td>valor &quot;oitenta&quot; não reconhecido</td></tr></tbody></table></div></section>
+
+    <section class="larga">
+      <h2>Todos os gastos</h2>
+      <div class="filtro">
+        <label for="filtro">Categoria</label>
+        <select id="filtro"><option value="">Todas</option><option>Moradia</option><option>Alimentação</option><option>Saúde</option><option>Transporte</option><option>Educação</option><option>Lazer</option><option>Outros</option></select>
+        <span id="filtrado" role="status"></span>
+      </div>
+      <div class="folha">
+        <table class="lista">
+          <thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col" class="categoria">Categoria</th><th scope="col" class="valor">Valor</th></tr></thead>
+          <tbody id="gastos"><tr data-categoria="Moradia" data-centavos="120000"><td>05/01/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Alimentação" data-centavos="41235"><td>06/01/2026</td><td>Supermercado Bom Dia</td><td class="categoria">Alimentação</td><td class="valor">R$ 412,35</td></tr><tr data-categoria="Moradia" data-centavos="13890"><td>08/01/2026</td><td>Conta de luz</td><td class="categoria">Moradia</td><td class="valor">R$ 138,90</td></tr><tr data-categoria="Moradia" data-centavos="9990"><td>10/01/2026</td><td>Internet</td><td class="categoria">Moradia</td><td class="valor">R$ 99,90</td></tr><tr data-categoria="Saúde" data-centavos="6450"><td>12/01/2026</td><td>Farmácia Central</td><td class="categoria">Saúde</td><td class="valor">R$ 64,50</td></tr><tr data-categoria="Transporte" data-centavos="8800"><td>15/01/2026</td><td>Ônibus</td><td class="categoria">Transporte</td><td class="valor">R$ 88,00</td></tr><tr data-categoria="Lazer" data-centavos="5200"><td>17/01/2026</td><td>Cinema</td><td class="categoria">Lazer</td><td class="valor">R$ 52,00</td></tr><tr data-categoria="Alimentação" data-centavos="3780"><td>21/01/2026</td><td>Padaria da Praça</td><td class="categoria">Alimentação</td><td class="valor">R$ 37,80</td></tr><tr data-categoria="Outros" data-centavos="12000"><td>28/01/2026</td><td>Presente de aniversário</td><td class="categoria">Outros</td><td class="valor">R$ 120,00</td></tr><tr data-categoria="Moradia" data-centavos="120000"><td>05/02/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Alimentação" data-centavos="38912"><td>07/02/2026</td><td>Supermercado Bom Dia</td><td class="categoria">Alimentação</td><td class="valor">R$ 389,12</td></tr><tr data-categoria="Moradia" data-centavos="15127"><td>09/02/2026</td><td>Conta de luz</td><td class="categoria">Moradia</td><td class="valor">R$ 151,27</td></tr><tr data-categoria="Moradia" data-centavos="9990"><td>10/02/2026</td><td>Internet</td><td class="categoria">Moradia</td><td class="valor">R$ 99,90</td></tr><tr data-categoria="Alimentação" data-centavos="9640"><td>14/02/2026</td><td>Restaurante Sabor Caseiro</td><td class="categoria">Alimentação</td><td class="valor">R$ 96,40</td></tr><tr data-categoria="Transporte" data-centavos="7920"><td>16/02/2026</td><td>Ônibus</td><td class="categoria">Transporte</td><td class="valor">R$ 79,20</td></tr><tr data-categoria="Educação" data-centavos="24900"><td>19/02/2026</td><td>Curso de Python</td><td class="categoria">Educação</td><td class="valor">R$ 249,00</td></tr><tr data-categoria="Lazer" data-centavos="3990"><td>25/02/2026</td><td>Streaming</td><td class="categoria">Lazer</td><td class="valor">R$ 39,90</td></tr><tr data-categoria="Moradia" data-centavos="120000"><td>05/03/2026</td><td>Aluguel</td><td class="categoria">Moradia</td><td class="valor">R$ 1.200,00</td></tr><tr data-categoria="Alimentação" data-centavos="45508"><td>06/03/2026</td><td>Supermercado Bom Dia</td><td class="categoria">Alimentação</td><td class="valor">R$ 455,08</td></tr><tr data-categoria="Moradia" data-centavos="12643"><td>09/03/2026</td><td>Conta de luz</td><td class="categoria">Moradia</td><td class="valor">R$ 126,43</td></tr><tr data-categoria="Moradia" data-centavos="9990"><td>10/03/2026</td><td>Internet</td><td class="categoria">Moradia</td><td class="valor">R$ 99,90</td></tr><tr data-categoria="Saúde" data-centavos="28000"><td>13/03/2026</td><td>Dentista</td><td class="categoria">Saúde</td><td class="valor">R$ 280,00</td></tr><tr data-categoria="Transporte" data-centavos="9240"><td>18/03/2026</td><td>Ônibus</td><td class="categoria">Transporte</td><td class="valor">R$ 92,40</td></tr><tr data-categoria="Lazer" data-centavos="7490"><td>22/03/2026</td><td>Livraria</td><td class="categoria">Lazer</td><td class="valor">R$ 74,90</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="rodape">Feito com o Organizador de Gastos. Este arquivo funciona sem internet e não envia nada.</p>
+  </main>
+  <script>
+    const filtro = document.querySelector("#filtro");
+    function filtrar() {
+      let soma = 0, quantos = 0;
+      for (const linha of document.querySelectorAll("#gastos tr")) {
+        linha.hidden = filtro.value !== "" && linha.dataset.categoria !== filtro.value;
+        if (!linha.hidden) { soma += Number(linha.dataset.centavos); quantos++; }
+      }
+      const total = (soma / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      document.querySelector("#filtrado").textContent = (quantos === 1 ? "1 gasto, " : quantos + " gastos, ") + total;
+    }
+    filtro.addEventListener("change", filtrar);
+    filtrar();
+  </script>
+</body>
+</html>

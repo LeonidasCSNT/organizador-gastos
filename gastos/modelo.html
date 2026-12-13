@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$titulo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --papel: #17402f; --folha: #0f3023; --tinta: #eef2f1; --apoio: #b9c9c2; --linha: #35604c; --barra: #cdd4d7;
+      --brilho: linear-gradient(#fafbfc, #cdd4d7 50%, #9ea8ad);
+    }
+    @media print {
+      :root { color-scheme: light; --papel: #fff; --folha: #fff; --tinta: #12291f; --apoio: #4a5a53; --linha: #c5cccb; --barra: #1f5c42; --brilho: #1f5c42; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--papel); color: var(--tinta); font: 1.0625rem/1.5 Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Segoe UI", sans-serif; }
+    main { width: min(100% - 2.5rem, 62rem); margin: 0 auto; padding-block: 3rem 4rem; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: 1.35rem; font-weight: 600; }
+    h2 { margin-bottom: 1rem; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--barra); outline-offset: 2px; }
+
+    .total { margin-top: 0.4rem; font-size: clamp(2rem, 11vw, 6.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .periodo { margin-top: 0.75rem; font-size: 1.25rem; }
+    .faltou { margin-top: 1.25rem; padding: 0.75rem 1rem; border: 2px dashed var(--barra); }
+    .fatos { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin-top: 2rem; }
+    .fatos dt { color: var(--apoio); }
+    .fatos dd { font-size: 1.35rem; font-weight: 600; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; margin-top: 3.5rem; }
+    section.larga { margin-top: 3.5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-weight: 400; text-align: left; }
+    thead th { padding-bottom: 0.4rem; overflow-wrap: normal; color: var(--apoio); }
+    td, th { padding: 0.55rem 0; vertical-align: top; overflow-wrap: anywhere; }
+    td + td, th + td, th + th, td + th { padding-left: 1rem; }
+    .valor { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* Barras: o comprimento mostra o valor, e o número fica sempre ao lado. */
+    .barras th { width: 1%; white-space: nowrap; }
+    .barras .trilho { width: 99%; }
+    .barra { display: block; height: 1.1rem; margin-top: 0.2rem; border-radius: 0 4px 4px 0; background: var(--brilho); }
+    .barras .parte { color: var(--apoio); }
+
+    .folha { padding: 1.25rem 1.5rem; background: var(--folha); }
+    .folha tbody tr { border-top: 1px solid var(--linha); }
+    .folha table:not(:has(thead)) tr:first-child { border-top: 0; }
+    .folha td:first-child, .folha th[scope="row"] { white-space: nowrap; }
+    .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+    select { max-width: 100%; padding: 0.5rem 0.75rem; border: 2px solid var(--tinta); border-radius: 0.3rem; background: var(--folha); color: inherit; font: inherit; }
+    .rodape { margin-top: 3rem; color: var(--apoio); }
+
+    @media (max-width: 34rem) {
+      .folha { padding-inline: 1rem; }
+      .barras .parte { display: none; }
+      .barras:not(.meses) th { width: 45%; white-space: normal; }
+      .barras:not(.meses) .trilho { width: auto; }
+
+      /* No celular cada gasto ocupa duas linhas: descrição e valor, depois data e categoria. */
+      .lista, .lista tbody { display: block; }
+      .lista thead { display: none; }
+      .lista tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto; padding-block: 0.55rem; }
+      .lista td { padding-block: 0; }
+      .lista td:nth-child(odd) { padding-left: 0; color: var(--apoio); }
+      .lista td:nth-child(1), .lista td:nth-child(3) { order: 1; }
+      .lista td:nth-child(2) { padding-left: 0; }
+      .lista .categoria { text-align: right; }
+    }
+    @media print { .filtro { display: none; } .barra { print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>$titulo</h1>
+    <p class="total">$total</p>
+    <p class="periodo">$periodo</p>
+    $faltou
+    <dl class="fatos">$fatos</dl>
+
+    <div class="grade">
+      <section>
+        <h2>Por categoria</h2>
+        <table class="barras">
+          <thead><tr><th scope="col">Categoria</th><th scope="col"><span hidden>Barra</span></th><th scope="col" class="parte valor">Parte</th><th scope="col" class="valor">Total</th></tr></thead>
+          <tbody>$categorias</tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Por mês</h2>
+        <table class="barras meses">
+          <thead><tr><th scope="col">Mês</th><th scope="col"><span hidden>Barra</span></th><th scope="col" class="valor">Total</th></tr></thead>
+          <tbody>$meses</tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="larga">
+      <h2>Maiores gastos</h2>
+      <div class="folha"><table class="lista"><tbody>$maiores</tbody></table></div>
+    </section>
+
+    $erros
+
+    <section class="larga">
+      <h2>Todos os gastos</h2>
+      <div class="filtro">
+        <label for="filtro">Categoria</label>
+        <select id="filtro"><option value="">Todas</option>$opcoes</select>
+        <span id="filtrado" role="status"></span>
+      </div>
+      <div class="folha">
+        <table class="lista">
+          <thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col" class="categoria">Categoria</th><th scope="col" class="valor">Valor</th></tr></thead>
+          <tbody id="gastos">$gastos</tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="rodape">Feito com o Organizador de Gastos. Este arquivo funciona sem internet e não envia nada.</p>
+  </main>
+  <script>
+    const filtro = document.querySelector("#filtro");
+    function filtrar() {
+      let soma = 0, quantos = 0;
+      for (const linha of document.querySelectorAll("#gastos tr")) {
+        linha.hidden = filtro.value !== "" && linha.dataset.categoria !== filtro.value;
+        if (!linha.hidden) { soma += Number(linha.dataset.centavos); quantos++; }
+      }
+      const total = (soma / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      document.querySelector("#filtrado").textContent = (quantos === 1 ? "1 gasto, " : quantos + " gastos, ") + total;
+    }
+    filtro.addEventListener("change", filtrar);
+    filtrar();
+  </script>
+</body>
+</html>
